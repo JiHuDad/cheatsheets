@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code Agentic Coding — Cheatsheet</title>
+<style>
+  :root {
+    --bg: #fbfaf6;
+    --bg-soft: #f3f1ea;
+    --ink: #1a1a1a;
+    --ink-soft: #5a5a5a;
+    --rule: #d8d4c7;
+    --accent: #c8521c;       /* terminal orange */
+    --accent-soft: #fde4d2;
+    --good: #2f7d4f;
+    --good-soft: #e1f1e7;
+    --warn: #b76b00;
+    --warn-soft: #fbecd0;
+    --bad: #a32e2e;
+    --bad-soft: #f8dada;
+    --code-bg: #1f1e1a;
+    --code-ink: #f5f1e6;
+    --code-dim: #8a8474;
+  }
+  * { box-sizing: border-box; }
+  html, body { background: var(--bg); color: var(--ink); }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", "Pretendard", "Apple SD Gothic Neo", sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  code, pre, .mono {
+    font-family: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+    font-size: 0.88em;
+  }
+  a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+  a:hover { border-bottom-color: var(--accent); }
+
+  /* layout */
+  .wrap { display: grid; grid-template-columns: 240px 1fr; max-width: 1240px; margin: 0 auto; }
+  nav.toc {
+    position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+    padding: 28px 18px 28px 28px; border-right: 1px solid var(--rule);
+    font-size: 13px;
+  }
+  nav.toc .brand {
+    font-weight: 700; letter-spacing: -0.01em; margin-bottom: 4px; font-size: 14px;
+  }
+  nav.toc .brand span { color: var(--accent); }
+  nav.toc .sub { color: var(--ink-soft); margin-bottom: 22px; font-size: 12px; }
+  nav.toc ol { list-style: none; padding: 0; margin: 0; counter-reset: toc; }
+  nav.toc li { counter-increment: toc; margin: 6px 0; }
+  nav.toc li a {
+    color: var(--ink); border: none; display: flex; gap: 8px; padding: 4px 8px; border-radius: 4px;
+  }
+  nav.toc li a:hover { background: var(--bg-soft); }
+  nav.toc li a::before {
+    content: counter(toc, decimal-leading-zero);
+    color: var(--ink-soft); font-family: "JetBrains Mono", monospace; font-size: 11px;
+    min-width: 22px;
+  }
+  nav.toc .foot { color: var(--ink-soft); font-size: 11px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--rule); }
+
+  main { padding: 40px 56px 120px; min-width: 0; }
+  header.hero { margin-bottom: 48px; }
+  header.hero .tag { display: inline-block; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  header.hero h1 { font-size: 36px; line-height: 1.15; margin: 8px 0 6px; letter-spacing: -0.02em; }
+  header.hero .lede { color: var(--ink-soft); font-size: 16px; max-width: 720px; }
+  header.hero blockquote {
+    margin: 24px 0 0; padding: 14px 18px; border-left: 3px solid var(--accent);
+    background: var(--accent-soft); color: var(--ink); font-style: italic; font-size: 14px;
+  }
+
+  section.sec { margin-bottom: 56px; scroll-margin-top: 24px; }
+  section.sec h2 {
+    font-size: 22px; letter-spacing: -0.01em; margin: 0 0 6px;
+    display: flex; align-items: baseline; gap: 12px;
+  }
+  section.sec h2 .num {
+    font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--accent);
+    background: var(--accent-soft); padding: 3px 8px; border-radius: 4px; font-weight: 600;
+  }
+  section.sec h2 .en { color: var(--ink-soft); font-size: 13px; font-weight: 400; font-style: italic; }
+  section.sec h3 { font-size: 15px; margin: 22px 0 8px; letter-spacing: -0.005em; }
+  section.sec p { margin: 8px 0; }
+  section.sec p.kicker { color: var(--ink-soft); margin-top: -4px; margin-bottom: 18px; }
+
+  /* card-ish blocks */
+  .card {
+    background: var(--bg-soft); border: 1px solid var(--rule); border-radius: 6px;
+    padding: 16px 18px; margin: 14px 0;
+  }
+  .card.accent { background: var(--accent-soft); border-color: #efc6a8; }
+  .card.good   { background: var(--good-soft); border-color: #c7e3d3; }
+  .card.warn   { background: var(--warn-soft); border-color: #ecd5a3; }
+  .card.bad    { background: var(--bad-soft);  border-color: #ecbcbc; }
+  .card .label {
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700;
+    color: var(--ink-soft); margin-bottom: 6px;
+  }
+  .card.accent .label { color: var(--accent); }
+  .card.good   .label { color: var(--good); }
+  .card.warn   .label { color: var(--warn); }
+  .card.bad    .label { color: var(--bad); }
+
+  /* code */
+  pre {
+    background: var(--code-bg); color: var(--code-ink);
+    padding: 14px 16px; border-radius: 6px; overflow-x: auto; line-height: 1.55;
+    border: 1px solid #0f0e0c;
+  }
+  pre .c { color: var(--code-dim); }
+  pre .k { color: #f0a868; }
+  pre .s { color: #a7c785; }
+  code:not(pre code) {
+    background: var(--bg-soft); padding: 1px 6px; border-radius: 3px;
+    border: 1px solid var(--rule);
+  }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { background: var(--bg-soft); font-weight: 600; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); }
+  tr:hover td { background: rgba(200,82,28,0.04); }
+  td .tag {
+    display: inline-block; font-size: 11px; padding: 2px 6px; border-radius: 3px; font-weight: 600;
+    font-family: "JetBrains Mono", monospace;
+  }
+  .tag.s-high { background: var(--good-soft); color: var(--good); }
+  .tag.s-med  { background: var(--warn-soft); color: var(--warn); }
+  .tag.s-low  { background: var(--bad-soft);  color: var(--bad); }
+
+  /* the loop diagram */
+  .loop-fig { margin: 20px 0 8px; }
+  .loop-fig svg { display: block; max-width: 100%; height: auto; }
+  .loop-cap { color: var(--ink-soft); font-size: 12px; margin-top: 6px; text-align: center; }
+
+  /* SDD pipe */
+  .pipe { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 8px; align-items: stretch; }
+  .pipe .step {
+    flex: 1 1 0; min-width: 130px; background: var(--bg-soft); border: 1px solid var(--rule);
+    border-radius: 6px; padding: 12px 14px; position: relative;
+  }
+  .pipe .step .n {
+    font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--accent); font-weight: 600;
+  }
+  .pipe .step .t { font-weight: 600; margin: 2px 0 4px; }
+  .pipe .step .d { font-size: 12px; color: var(--ink-soft); }
+  .pipe .arrow { align-self: center; color: var(--ink-soft); font-family: monospace; }
+
+  /* skill anatomy */
+  .anatomy {
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px;
+    margin: 14px 0;
+  }
+  .anatomy pre { margin: 0; }
+  .anatomy .notes { font-size: 13px; }
+  .anatomy .notes ul { margin: 4px 0 0 18px; padding: 0; }
+  .anatomy .notes li { margin: 4px 0; }
+
+  /* AGENTS vs CLAUDE compare */
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0; }
+  .vs .col {
+    background: var(--bg-soft); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 18px;
+  }
+  .vs .col h4 {
+    margin: 0 0 10px; font-size: 16px; display: flex; align-items: center; gap: 8px;
+  }
+  .vs .col h4 .badge {
+    font-family: "JetBrains Mono", monospace; font-size: 10px; padding: 2px 6px; border-radius: 3px;
+    background: white; border: 1px solid var(--rule); color: var(--ink-soft);
+  }
+  .vs .col.claude h4 .badge { color: var(--accent); border-color: #efc6a8; background: var(--accent-soft); }
+  .vs .col dl { margin: 0; }
+  .vs .col dt { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin-top: 10px; }
+  .vs .col dd { margin: 2px 0 0; font-size: 14px; }
+
+  /* harness diagram */
+  .harness {
+    display: grid; grid-template-columns: 1fr; gap: 14px; margin: 18px 0;
+  }
+  .harness .row {
+    display: grid; grid-template-columns: 130px 1fr; gap: 12px; align-items: stretch;
+  }
+  .harness .row .k {
+    background: var(--ink); color: var(--bg); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600;
+    padding: 10px;
+  }
+  .harness .row .v {
+    background: var(--bg-soft); border: 1px solid var(--rule); border-radius: 6px;
+    padding: 10px 14px; font-size: 13px;
+  }
+  .harness .row .v code { font-size: 12px; }
+
+  /* priorities */
+  .prio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
+  .prio .col {
+    border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; background: var(--bg-soft);
+  }
+  .prio .col h4 { margin: 0 0 8px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .prio .col h4 .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .prio .col.now h4 .dot { background: var(--good); }
+  .prio .col.soon h4 .dot { background: var(--warn); }
+  .prio .col.later h4 .dot { background: var(--ink-soft); }
+  .prio ul { margin: 0; padding-left: 18px; font-size: 13px; }
+  .prio li { margin: 4px 0; }
+
+  /* utility */
+  .kbd {
+    font-family: "JetBrains Mono", monospace; font-size: 11px;
+    background: white; border: 1px solid var(--rule); border-bottom-width: 2px;
+    padding: 1px 6px; border-radius: 3px;
+  }
+  .small { font-size: 12px; color: var(--ink-soft); }
+
+  @media (max-width: 900px) {
+    .wrap { grid-template-columns: 1fr; }
+    nav.toc { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--rule); padding: 20px; }
+    main { padding: 28px 22px 80px; }
+    .vs, .prio { grid-template-columns: 1fr; }
+    .anatomy { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav class="toc">
+  <div class="brand">Claude Code <span>·</span> Agentic Coding</div>
+  <div class="sub">한 페이지 치트시트</div>
+  <ol>
+    <li><a href="#sec-1">기본 — The Loop</a></li>
+    <li><a href="#sec-2">토큰 절약</a></li>
+    <li><a href="#sec-3">SDD</a></li>
+    <li><a href="#sec-4">Skills</a></li>
+    <li><a href="#sec-5">AGENTS.md vs CLAUDE.md</a></li>
+    <li><a href="#sec-6">Harness Engineering</a></li>
+    <li><a href="#sec-7">우선순위</a></li>
+  </ol>
+  <div class="foot">
+    Karpathy 톤<br>
+    <span class="mono">ai_platform · 2026</span>
+  </div>
+</nav>
+
+<main>
+
+<header class="hero">
+  <div class="tag">Cheatsheet · v1</div>
+  <h1>Agentic Coding으로<br>Claude Code 굴리기</h1>
+  <p class="lede">
+    Claude Code의 본질은 모델 + 하네스 + 도구의 <strong>루프</strong>다. 이 문서는 그 루프를 잘 굴리기 위한 6가지 — 기본기, 토큰 경제, SDD, skills, AGENTS.md 작성, harness engineering — 을 한 페이지에 정리한다.
+  </p>
+  <blockquote>
+    "I want code that's so simple I can hold the whole thing in my head." — Karpathy.
+    Claude의 컨텍스트도 똑같다.
+  </blockquote>
+</header>
+
+<!-- ============================== SECTION 1 ============================== -->
+<section class="sec" id="sec-1">
+  <h2><span class="num">01</span> 기본 — The Loop <span class="en">What's basic</span></h2>
+  <p class="kicker">
+    Claude Code = <strong>모델 + 하네스 + 도구</strong>. agentic coding은 "도구를 골라 쓰고 결과로 다음 행동을 정하는" 루프 전체.
+  </p>
+
+  <div class="loop-fig">
+    <svg viewBox="0 0 760 220" role="img" aria-label="Agentic loop">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#c8521c"/>
+        </marker>
+        <style>
+          .node { fill: #f3f1ea; stroke: #d8d4c7; }
+          .nlabel { font: 600 13px -apple-system, sans-serif; fill: #1a1a1a; }
+          .nsub { font: 11px "JetBrains Mono", monospace; fill: #5a5a5a; }
+          .edge { stroke: #c8521c; stroke-width: 1.5; fill: none; }
+          .center { fill: #1a1a1a; }
+          .clabel { font: 600 12px "JetBrains Mono", monospace; fill: #fbfaf6; }
+        </style>
+      </defs>
+
+      <!-- center -->
+      <circle cx="380" cy="110" r="44" class="center"/>
+      <text x="380" y="106" text-anchor="middle" class="clabel">claude</text>
+      <text x="380" y="122" text-anchor="middle" class="clabel" style="font-weight:400;opacity:.7">loop</text>
+
+      <!-- 5 nodes around -->
+      <!-- READ -->
+      <g>
+        <rect x="40"  y="80" width="120" height="60" rx="6" class="node"/>
+        <text x="100" y="105" text-anchor="middle" class="nlabel">1. Read</text>
+        <text x="100" y="124" text-anchor="middle" class="nsub">Read · Grep · Glob</text>
+      </g>
+      <!-- PLAN -->
+      <g>
+        <rect x="170" y="10" width="120" height="60" rx="6" class="node"/>
+        <text x="230" y="35" text-anchor="middle" class="nlabel">2. Plan</text>
+        <text x="230" y="54" text-anchor="middle" class="nsub">/plan · Shift+Tab</text>
+      </g>
+      <!-- EDIT -->
+      <g>
+        <rect x="320" y="-12" width="120" height="60" rx="6" class="node" transform="translate(0,22)"/>
+        <text x="380" y="35" text-anchor="middle" class="nlabel">3. Edit</text>
+        <text x="380" y="54" text-anchor="middle" class="nsub">Edit · Write</text>
+      </g>
+      <!-- VERIFY -->
+      <g>
+        <rect x="470" y="10" width="120" height="60" rx="6" class="node"/>
+        <text x="530" y="35" text-anchor="middle" class="nlabel">4. Verify</text>
+        <text x="530" y="54" text-anchor="middle" class="nsub">Bash · tests</text>
+      </g>
+      <!-- REPORT -->
+      <g>
+        <rect x="600" y="80" width="120" height="60" rx="6" class="node"/>
+        <text x="660" y="105" text-anchor="middle" class="nlabel">5. Report</text>
+        <text x="660" y="124" text-anchor="middle" class="nsub">diff + evidence</text>
+      </g>
+
+      <!-- edges from center to each -->
+      <path class="edge" d="M340,118 Q260,140 160,118"  marker-end="url(#arr)"/>
+      <path class="edge" d="M355,75  Q310,55 290,55"     marker-end="url(#arr)"/>
+      <path class="edge" d="M380,66  L380,52"            marker-end="url(#arr)"/>
+      <path class="edge" d="M405,75  Q450,55 470,55"     marker-end="url(#arr)"/>
+      <path class="edge" d="M420,118 Q500,140 600,118"   marker-end="url(#arr)"/>
+
+      <!-- return loop -->
+      <path class="edge" d="M660,140 Q700,200 380,200 Q60,200 100,140" stroke-dasharray="4 4"/>
+      <text x="380" y="216" text-anchor="middle" class="nsub">결과가 다음 라운드의 입력이 된다</text>
+    </svg>
+  </div>
+
+  <h3>기본기 체크리스트</h3>
+  <div class="card">
+    <ul style="margin:0; padding-left:20px;">
+      <li><code>CLAUDE.md</code> / <code>AGENTS.md</code>로 프로젝트 룰을 <strong>한 번에 주입</strong> — 매번 설명하지 말 것</li>
+      <li>큰 변경은 <span class="kbd">Shift</span>+<span class="kbd">Tab</span> Plan mode → 승인 → 실행</li>
+      <li><strong>작은 단위로 commit</strong> — 실수해도 <code>git reset</code>이 한 줄</li>
+      <li><code>worktree</code>로 격리 (이 repo가 이미 사용 중)</li>
+      <li>subagent는 <strong>컨텍스트 보호용</strong>으로만 — 매번 띄우지 말 것</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================== SECTION 2 ============================== -->
+<section class="sec" id="sec-2">
+  <h2><span class="num">02</span> 토큰 절약 <span class="en">Token Economy</span></h2>
+  <p class="kicker">토큰을 먹는 3대 범인: <strong>① 파일 전체 읽기</strong>, <strong>② MCP 도구 스키마</strong>, <strong>③ 긴 대화 누적</strong>.</p>
+
+  <table>
+    <thead>
+      <tr><th style="width:30%">기법</th><th style="width:15%">효과</th><th>어떻게</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>subagent 위임</strong></td>
+        <td><span class="tag s-high">HIGH</span></td>
+        <td>큰 검색은 <code>Explore</code>/<code>general-purpose</code>에 위임 → 200단어 요약만 메인으로 회수</td>
+      </tr>
+      <tr>
+        <td><strong>Read offset / limit</strong></td>
+        <td><span class="tag s-high">HIGH</span></td>
+        <td>1000줄 파일에서 30줄만: <code>Read(file, offset=120, limit=40)</code></td>
+      </tr>
+      <tr>
+        <td><strong>Grep &gt; Read</strong></td>
+        <td><span class="tag s-high">HIGH</span></td>
+        <td>심볼 찾을 땐 <code>grep -n</code> 먼저, 핀포인트 위치만 Read</td>
+      </tr>
+      <tr>
+        <td><strong>MCP 도구 최소화</strong></td>
+        <td><span class="tag s-high">HIGH</span></td>
+        <td>안 쓰는 MCP는 끄기. 도구 스키마는 매 턴 system prompt에 박힘</td>
+      </tr>
+      <tr>
+        <td><strong>prompt cache 유지</strong></td>
+        <td><span class="tag s-med">MED</span></td>
+        <td>cache TTL 5분 — 짧게 끊고 다시 시작하면 매번 cache miss</td>
+      </tr>
+      <tr>
+        <td><strong><code>/compact</code> 수동</strong></td>
+        <td><span class="tag s-med">MED</span></td>
+        <td>컨텍스트 80% 차면 직접 호출. 자동 압축은 못 골라서 줄임</td>
+      </tr>
+      <tr>
+        <td><strong><code>/clear</code> after 단위</strong></td>
+        <td><span class="tag s-med">MED</span></td>
+        <td>PR 하나 끝나면 새 세션. 이전 컨텍스트는 보통 짐</td>
+      </tr>
+      <tr>
+        <td><strong>plan 파일에 위임</strong></td>
+        <td><span class="tag s-med">MED</span></td>
+        <td>"plan 읽고 그대로 실행" — 매번 요구사항 설명 안 함</td>
+      </tr>
+      <tr>
+        <td><strong>CLAUDE.md 다이어트</strong></td>
+        <td><span class="tag s-low">LOW</span></td>
+        <td>매 턴 주입됨. 200줄 이내 유지</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="card warn">
+    <div class="label">MCP 한 줄 경고</div>
+    MCP 서버 1개당 도구 10~50개 자동 로드 — 매 턴 system prompt를 채운다.
+    이 repo는 <code>.mcp.json</code>이 없어 깔끔. 추가할 땐 "정말 필요한가?"를 5번 묻자.
+  </div>
+</section>
+
+<!-- ============================== SECTION 3 ============================== -->
+<section class="sec" id="sec-3">
+  <h2><span class="num">03</span> SDD <span class="en">Spec-Driven Development</span></h2>
+  <p class="kicker">Spec이 명확할수록 모델은 헛다리를 덜 짚는다. 4단 파이프:</p>
+
+  <div class="pipe">
+    <div class="step"><div class="n">01</div><div class="t">Spec</div><div class="d">짧고 측정 가능. 받아들임 기준은 <em>실행 가능한 명령</em>으로.</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n">02</div><div class="t">Plan</div><div class="d">Plan mode로 <code>.claude/plans/&lt;task&gt;.md</code> 작성 → 승인.</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n">03</div><div class="t">Code</div><div class="d">계획대로만 변경. 작은 단위로 commit.</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n">04</div><div class="t">Verify</div><div class="d">테스트 + <code>e2e_smoke.sh</code>. 통과 증거를 PR에 첨부.</div></div>
+  </div>
+
+  <h3>받아들임 기준 — 실행 가능한 형태로</h3>
+  <pre><span class="c">## 받아들임 기준</span>
+- <span class="k">pytest</span> tests/test_assemble.py 통과
+- <span class="k">scripts/e2e_smoke.sh</span> 통과
+- manifest snapshot diff에 의도하지 않은 변경 없음</pre>
+
+  <div class="card good">
+    <div class="label">이 repo의 살아있는 spec</div>
+    <code>scripts/e2e_smoke.sh</code>가 이미 정직한 spec이다. 새 기능마다 그 안에 한 줄 추가하는 게 가장 단순한 SDD.
+  </div>
+</section>
+
+<!-- ============================== SECTION 4 ============================== -->
+<section class="sec" id="sec-4">
+  <h2><span class="num">04</span> Skills <span class="en">재사용 가능한 절차서</span></h2>
+  <p class="kicker">
+    Skill = <code>SKILL.md</code> + 보조 파일. 모델이 <strong>description의 트리거 키워드</strong>를 감지하면 자동으로 로드.
+    같은 작업을 <strong>3번 이상 반복</strong>할 때 만든다.
+  </p>
+
+  <div class="anatomy">
+    <pre><span class="c">---</span>
+<span class="k">name</span>: train-mlp-smoke
+<span class="k">description</span>: <span class="s">Run a 30-step MLP smoke
+  training and verify loss curve sanity.
+  Use when user says "smoke test the
+  trainer" or "quick MLP run".</span>
+<span class="c">---</span>
+<span class="c"># 본문: 단계별 절차, 명령어, 검증 방법</span>
+1. Load fixtures/mnist_tiny.csv
+2. Run: <span class="k">python</span> train_mlp.py --steps 30
+3. Verify loss[0] &gt; loss[-1] * 1.5
+4. If fail → print last 20 lines of log</pre>
+
+    <div class="notes">
+      <strong>핵심 룰</strong>
+      <ul>
+        <li><code>description</code>이 곧 트리거 — <em>자연어 단서</em>를 넣을 것 ("smoke test trainer")</li>
+        <li>위치: <code>~/.claude/skills/&lt;name&gt;/SKILL.md</code> (전역) 또는 <code>&lt;repo&gt;/.claude/skills/&lt;name&gt;/SKILL.md</code> (팀)</li>
+        <li>Karpathy 룰: 80줄 넘으면 왜 안 쪼개지는지 한 줄 적기</li>
+        <li>이 repo 후보: <code>e2e-smoke</code>, <code>rollback-pipeline</code>, <code>lineage-verify</code></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== SECTION 5 ============================== -->
+<section class="sec" id="sec-5">
+  <h2><span class="num">05</span> AGENTS.md vs CLAUDE.md <span class="en">언제 무엇을</span></h2>
+  <p class="kicker">둘 다 "프로젝트 룰을 모델에 주입"하는 파일. 누가 읽냐가 다르다.</p>
+
+  <div class="vs">
+    <div class="col claude">
+      <h4>CLAUDE.md <span class="badge">in-use</span></h4>
+      <dl>
+        <dt>읽는 도구</dt><dd>Claude Code 전용</dd>
+        <dt>자동 로드</dt><dd>예 — 이 repo에 이미 존재</dd>
+        <dt>언제 쓰나</dt><dd>Claude Code만 쓰는 팀</dd>
+        <dt>상태</dt><dd>이 repo의 CLAUDE.md는 A급 샘플. 한국어, 짧음, 인용까지. <strong>그대로 유지.</strong></dd>
+      </dl>
+    </div>
+    <div class="col">
+      <h4>AGENTS.md</h4>
+      <dl>
+        <dt>읽는 도구</dt><dd>Claude · Cursor · Aider · Copilot 등 cross-vendor convention</dd>
+        <dt>자동 로드</dt><dd>Claude Code도 읽음. 둘 다 있으면 둘 다</dd>
+        <dt>언제 쓰나</dt><dd>여러 에이전트 도구가 섞일 때</dd>
+        <dt>지금</dt><dd>이 repo는 <strong>불필요</strong>. Cursor/Aider를 같이 쓰게 되면 그때.</dd>
+      </dl>
+    </div>
+  </div>
+
+  <h3>작성 5원칙 (둘 다 공통)</h3>
+  <div class="card">
+    <ol style="margin:0; padding-left:20px;">
+      <li><strong>짧게.</strong> 200줄 이하. 길면 매 턴 토큰 폭탄.</li>
+      <li><strong>WHY 중심.</strong> "왜" 1줄 + "어떻게 적용" 1줄.</li>
+      <li><strong>금지/허용 구체적으로.</strong>
+        <span class="small">"테스트 mock 금지" (X) → "DB 통합 테스트는 mock 금지, 실 컨테이너 사용 — 작년 mock 통과 후 prod migration 깨짐" (O)</span>
+      </li>
+      <li><strong>명령어 박아두기.</strong> 모델이 매번 추측하지 않게: <code>pytest -k ...</code>, <code>scripts/e2e_smoke.sh</code></li>
+      <li><strong>충돌 우선순위 명시.</strong> "코드 vs 이 파일이 충돌하면 코드를 고친다."</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== SECTION 6 ============================== -->
+<section class="sec" id="sec-6">
+  <h2><span class="num">06</span> Harness Engineering <span class="en">모델 주변의 실행 환경</span></h2>
+  <p class="kicker">
+    이걸 잘 짜는 게 agentic coding의 70%. <strong>"같은 설명을 두 번 했으면 진다"</strong> — 두 번째부터는 CLAUDE.md / skill / hook / slash command 중 하나로 박는다.
+  </p>
+
+  <div class="harness">
+    <div class="row">
+      <div class="k">settings.json</div>
+      <div class="v">
+        전역 <code>~/.claude/settings.json</code> · 팀 <code>&lt;repo&gt;/.claude/settings.json</code> · 개인 <code>settings.local.json</code> (이 repo가 사용 중).
+        키: <code>permissions</code>, <code>hooks</code>, <code>model</code>, <code>env</code>.
+      </div>
+    </div>
+    <div class="row">
+      <div class="k">permissions</div>
+      <div class="v">
+        매번 묻는 명령을 allowlist에 추가 → 흐름 안 끊김. <code>/fewer-permission-prompts</code>로 자동 추출 가능.
+        위험한 건 일부러 안 넣기: <code>git push --force</code>, <code>rm -rf</code>, <code>kubectl delete</code>.
+      </div>
+    </div>
+    <div class="row">
+      <div class="k">hooks</div>
+      <div class="v">
+        이벤트 기반 자동화. <code>PreToolUse</code> (도구 실행 전 차단/검증), <code>PostToolUse</code> (e.g. Edit 후 prettier),
+        <code>UserPromptSubmit</code>. <strong>"X 할 때마다 Y 해"는 메모리/CLAUDE.md로 불가능 — hook을 써야 함.</strong>
+      </div>
+    </div>
+    <div class="row">
+      <div class="k">subagents</div>
+      <div class="v">
+        메인 컨텍스트 보호용 분리 작업자. 기본 제공: <code>Explore</code> · <code>Plan</code> · <code>general-purpose</code> · <code>claude-code-guide</code>.
+        직접 정의 가능 (<code>.claude/agents/&lt;name&gt;.md</code>).
+      </div>
+    </div>
+    <div class="row">
+      <div class="k">plan mode</div>
+      <div class="v">
+        <span class="kbd">Shift</span>+<span class="kbd">Tab</span> 또는 <code>/plan</code>. 모델은 plan 파일만 만지고 코드는 못 만짐. 큰 변경 전엔 항상 켜기.
+      </div>
+    </div>
+    <div class="row">
+      <div class="k">worktree</div>
+      <div class="v">
+        격리 브랜치/디렉토리에서 작업. 실패해도 main 무사. <strong>이 repo가 이미 사용 중.</strong>
+      </div>
+    </div>
+    <div class="row">
+      <div class="k">/commands</div>
+      <div class="v">
+        자주 쓰는 프롬프트를 슬래시 명령으로 단축. <code>.claude/commands/&lt;name&gt;.md</code>.
+        예: <code>/smoke</code> → "scripts/e2e_smoke.sh 돌리고 실패면 마지막 50줄만 보여줘"
+      </div>
+    </div>
+  </div>
+
+  <h3>settings.json 핵심 키 (예시)</h3>
+  <pre><span class="c">// ~/.claude/settings.json (전역) 또는 <repo>/.claude/settings.local.json (개인)</span>
+{
+  <span class="k">"permissions"</span>: { <span class="k">"allow"</span>: [<span class="s">"Bash(git status)"</span>, <span class="s">"Bash(pytest *)"</span>] },
+  <span class="k">"hooks"</span>: {
+    <span class="k">"PreToolUse"</span>: [{ <span class="k">"matcher"</span>: <span class="s">"Bash(rm *)"</span>, <span class="k">"hooks"</span>: [{ <span class="k">"type"</span>: <span class="s">"command"</span>, <span class="k">"command"</span>: <span class="s">"echo blocked && exit 1"</span> }] }]
+  },
+  <span class="k">"model"</span>: <span class="s">"claude-opus-4-7"</span>,
+  <span class="k">"env"</span>: { <span class="k">"DEBUG"</span>: <span class="s">"1"</span> }
+}</pre>
+</section>
+
+<!-- ============================== SECTION 7 ============================== -->
+<section class="sec" id="sec-7">
+  <h2><span class="num">07</span> 우선순위 <span class="en">지금 / 다음 / 나중</span></h2>
+
+  <div class="prio">
+    <div class="col now">
+      <h4><span class="dot"></span> 지금</h4>
+      <p class="small" style="margin:0 0 6px;">즉시 효과</p>
+      <ul>
+        <li><code>/clear</code>, <code>/compact</code> 손에 익히기</li>
+        <li>Plan mode 기본 사용</li>
+        <li><code>settings.local.json</code> allowlist 점진 추가</li>
+        <li>CLAUDE.md는 현 상태 유지</li>
+      </ul>
+    </div>
+    <div class="col soon">
+      <h4><span class="dot"></span> 다음</h4>
+      <p class="small" style="margin:0 0 6px;">같은 패턴 3번째에서</p>
+      <ul>
+        <li>skill 하나 만들기 — <code>e2e-smoke</code> 추천</li>
+        <li>자주 쓰는 프롬프트 → <code>/commands</code></li>
+        <li>위험 명령 차단 PreToolUse hook</li>
+      </ul>
+    </div>
+    <div class="col later">
+      <h4><span class="dot"></span> 나중</h4>
+      <p class="small" style="margin:0 0 6px;">팀이 커지면</p>
+      <ul>
+        <li><code>.claude/agents/</code>에 도메인 agent</li>
+        <li>AGENTS.md (다른 도구 합류 시)</li>
+        <li>MCP 추가 (외부 시스템 통합 필요 시)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card accent" style="margin-top:24px;">
+    <div class="label">한 줄 요약</div>
+    토큰 절약은 <strong>subagent 위임 + <code>/clear</code>·<code>/compact</code> + MCP 최소화</strong>로 시작. 같은 설명을 두 번 했다면 다음번은 <strong>CLAUDE.md / skill / hook / slash command</strong> 중 하나로 박는다. 그게 harness engineering의 전부.
+  </div>
+</section>
+
+</main>
+</div>
+</body>
+</html>
